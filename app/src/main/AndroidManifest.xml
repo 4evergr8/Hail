@@ -104,9 +104,6 @@
             </intent-filter>
         </receiver>
         <receiver
-                android:name=".receiver.ScreenOffReceiver"
-                android:exported="false"/>
-        <receiver
                 android:name=".receiver.UnsuspendedReceiver"
                 android:exported="false">
             <intent-filter>
@@ -122,19 +119,6 @@
                 android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE"/>
-            </intent-filter>
-        </service>
-        <service
-                android:name=".services.AutoFreezeService"
-                android:foregroundServiceType="specialUse"
-                android:exported="true"
-                android:label="@string/auto_freeze"
-                android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <property
-                    android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                    android:value="auto_freeze"/>
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService"/>
             </intent-filter>
         </service>
     </application>
