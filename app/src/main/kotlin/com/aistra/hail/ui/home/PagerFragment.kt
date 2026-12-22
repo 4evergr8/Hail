@@ -141,7 +141,7 @@ class PagerFragment : MainFragment(), PagerAdapter.OnItemClickListener, PagerAda
     }).let {
         binding.empty.isVisible = it.isEmpty()
         pagerAdapter.submitList(it)
-        app.setAutoFreezeService()
+        AutoFreezeSync.sync()
     }
 
     private fun updateBarTitle() {
