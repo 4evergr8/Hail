@@ -32,7 +32,6 @@ import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.*
-import com.aistra.hail.work.HWork.setAutoFreeze
 
 class ApiActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,7 +63,7 @@ class ApiActivity : ComponentActivity() {
             HailApi.ACTION_FREEZE_ALL -> setListFrozen(true)
             HailApi.ACTION_UNFREEZE_ALL -> setListFrozen(false)
             HailApi.ACTION_FREEZE_NON_WHITELISTED -> setListFrozen(true, skipWhitelisted = true)
-            HailApi.ACTION_FREEZE_AUTO -> setAutoFreeze(false)
+            HailApi.ACTION_FREEZE_AUTO -> autoFreeze()
             HailApi.ACTION_LOCK -> lockScreen(false)
             HailApi.ACTION_LOCK_FREEZE -> lockScreen(true)
             else -> throw IllegalArgumentException("Unknown action:\n$action")
@@ -189,7 +188,7 @@ class ApiActivity : ComponentActivity() {
     private fun launchApp(pkg: String, tagId: Int? = null) {
         if (tagId != null) setListFrozen(false, HailData.checkedList.filter { tagId in it.tagIdList })
         if (AppManager.isAppFrozen(pkg) && AppManager.setAppFrozen(pkg, false)) {
-            app.setAutoFreezeService()
+            AutoFreezeSync.sync()
         }
         if (HailData.workingMode == HailData.MODE_ISLAND_HIDE) {
             HIsland.ensureLaunchIntentExists(packageName)
@@ -211,7 +210,7 @@ class ApiActivity : ComponentActivity() {
                 if (frozen) R.string.msg_freeze else R.string.msg_unfreeze,
                 HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager) ?: pkg
             )
-            app.setAutoFreezeService()
+            AutoFreezeSync.sync()
         }
     }
 
@@ -226,9 +225,19 @@ class ApiActivity : ComponentActivity() {
                 HUI.showToast(
                     if (frozen) R.string.msg_freeze else R.string.msg_unfreeze, result
                 )
-                app.setAutoFreezeService()
+                AutoFreezeSync.sync()
             }
         }
+    }
+
+    private fun autoFreeze() {
+        if (HailData.skipWhileCharging && HSystem.isCharging(this)) return
+        val list = HailData.checkedList.filter {
+            !it.whitelisted && !AppManager.isAppFrozen(it.packageName) &&
+                    !(HailData.skipForegroundApp && HSystem.isForegroundApp(this, it.packageName))
+        }
+        if (AppManager.setListFrozen(true, *list.toTypedArray()) == null)
+            throw IllegalStateException(getString(R.string.permission_denied))
     }
 
     private fun lockScreen(freezeAll: Boolean) {
