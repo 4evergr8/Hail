@@ -8,10 +8,10 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.annotation.RequiresApi
-import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.R
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
+import com.aistra.hail.utils.AutoFreezeSync
 import com.aistra.hail.utils.HTarget
 
 @RequiresApi(Build.VERSION_CODES.N)
@@ -25,7 +25,7 @@ class QSTileService : TileService() {
         super.onClick()
         if (HailData.tileAction == HailData.AUTO_FREEZE_AFTER_LOCK) {
             HailData.autoFreezeAfterLock = !HailData.autoFreezeAfterLock
-            app.setAutoFreezeService(context = this)
+            AutoFreezeSync.sync()
             updateTile()
             return
         }
