@@ -2,16 +2,12 @@ package com.aistra.hail
 
 import android.app.Application
 import android.app.UiModeManager
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
-import com.aistra.hail.app.AppManager
+import androidx.preference.PreferenceManager
 import com.aistra.hail.app.HailData
-import com.aistra.hail.services.AutoFreezeService
+import com.aistra.hail.utils.AutoFreezeSync
 import com.aistra.hail.utils.HDhizuku
 import com.aistra.hail.utils.HTarget
 
@@ -22,29 +18,13 @@ class HailApp : Application() {
         // DirtyDataUpdater.update(app)
         if (!HTarget.S) setAppTheme(HailData.appTheme)
         if (HailData.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .registerOnSharedPreferenceChangeListener(prefListener)
+        AutoFreezeSync.sync()
     }
 
-    fun setAutoFreezeService(autoFreezeAfterLock: Boolean = HailData.autoFreezeAfterLock, context: Context = app) {
-        val start = autoFreezeAfterLock && HailData.checkedList.any {
-            it.packageName != packageName && it.applicationInfo != null && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
-        }
-        val intent = Intent(app, AutoFreezeService::class.java)
-        if (start) {
-            setAutoFreezeServiceEnabled(true)
-            ContextCompat.startForegroundService(context, intent)
-        } else {
-            stopService(intent)
-            setAutoFreezeServiceEnabled(false)
-        }
-    }
-
-    fun setAutoFreezeServiceEnabled(enabled: Boolean) {
-        packageManager.setComponentEnabledSetting(
-            ComponentName(app, AutoFreezeService::class.java),
-            if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            PackageManager.DONT_KILL_APP
-        )
-    }
+    private val prefListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> AutoFreezeSync.sync() }
 
     fun setAppTheme(theme: String) {
         if (HTarget.S) getSystemService<UiModeManager>()!!.setApplicationNightMode(
