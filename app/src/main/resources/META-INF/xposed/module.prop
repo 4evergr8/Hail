@@ -1,5 +1,6 @@
 minApiVersion=101
 targetApiVersion=102
-staticScope=false
+staticScope=true
 exceptionMode=protective
 autoHotReload=false
+description=Freeze apps after screen off
